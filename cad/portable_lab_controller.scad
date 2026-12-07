@@ -3,7 +3,7 @@
   Units: millimetres.
 
   Default concept: landscape handheld enclosure; TFT on the left, joystick on the right,
-  four side tact-button plungers, two guarded 2x8 expansion-header fields on the rear.
+  four side tact-button plungers, and a provisional guarded 2x22 DevKit header pattern exiting through the rear.
 
   IMPORTANT: Dimensions for ESP, TFT, NRF24, joystick, IR modules and TP4056 are provisional
   reference envelopes. Confirm the actual boards with calipers before printing the final case.
@@ -15,7 +15,7 @@
     "front_shell"   export the front half
     "rear_shell"    export the rear tray, automatically placed on Z=0
     "button_caps"   print four side-button plungers
-    "header_caps"   print two removable expansion-header covers
+    "header_caps"   print one removable cover for both 1x22 header rows
     "fit_coupon"    print a small clearance/tolerance test
     "layout"        top-view component envelopes
 
@@ -49,12 +49,26 @@ button_shaft_len = 5.2;
 button_ys = [35, 51];
 button_z = front_depth / 2;
 
-// 1.8-inch TFT reference envelope: one common breakout is about 56 x 34 mm.
-tft_board_w = 56;
-tft_board_h = 34;
-tft_board_t = 2.0;
-tft_x = 8;
-tft_y = 31;
+// User reports a 5.8 x 3.8 cm TFT PCB in landscape orientation; hole pattern/stack are not measured.
+// Keep the outline adjustable until the slot centers, board thickness, and SD-slot clearance are checked.
+tft_board_w = 58.0;
+tft_board_h = 38.0;
+tft_board_t = 2.0; // Provisional PCB thickness, not measured
+tft_x = 7;
+tft_y = 29;
+// One similar 1.8-inch module listing gives 4 x 2 mm mounting slots; verify this board.
+tft_hole_w = 4.0;
+tft_hole_h = 2.0;
+tft_hole_offset_x = 3.0;
+tft_hole_offset_y = 3.0;
+tft_hole_slot_angle = 0;
+// Provisional standoffs place the PCB behind the front-facing LCD stack.
+tft_mount_plane_z = 5.2; // PCB underside / top of support bosses
+tft_screen_stack_t = 2.8;
+tft_mount_boss_d = 4.8;
+tft_mount_pilot_d = 1.8;
+tft_mount_pilot_depth = 2.0;
+// Viewing opening approximates a similar module's active area; adjust to the actual TFT bezel.
 tft_window_w = 35;
 tft_window_h = 28;
 tft_window_r = 1.5;
@@ -64,25 +78,27 @@ tft_window_y = tft_y + (tft_board_h - tft_window_h) / 2;
 // KY-023-style joystick reference envelope. Exact stem and hole sizes vary by module.
 joy_board_w = 34;
 joy_board_h = 39;
-joy_center_x = 119;
+joy_center_x = 123;
 joy_center_y = 48;
 joy_hole_d = 12;
 joy_envelope_z = 5;
 joy_envelope_h = 17;
 
-// Provisional ESP dev-board envelope: rotated into a narrow vertical bay.
-// This is deliberately large enough for several commonly sold DevKitC variants,
-// but does NOT identify the user's exact board.
-esp_board_w = 28;
-esp_board_l = 63;
-esp_board_t = 7;
-esp_x = 67;
+// Photo suggests an ESP32-S3-DevKitC-1-like board; exact model, pin count, and USB-C clone are unconfirmed.
+// PCB outline follows the official 25.4 x 62.74 mm reference provisionally; measure the actual board.
+esp_board_w = 25.4;
+esp_board_l = 62.74;
+esp_board_t = 1.6;
+esp_component_stack_h = 11.0; // Total thickness from rear PCB face to tallest front-side component
+esp_x = 78;
 esp_y = 30;
-esp_z = 14;
-esp_usb_cut_w = 18;
-esp_usb_cut_h = 7;
-esp_usb_x = 72;
-esp_usb_z = 14;
+// PCB back face is near the rear shell for a provisional 2x22 external header layout.
+esp_pcb_back_z = 32.6;
+esp_header_pin_len = 11.5;
+esp_usb_cut_w = 22.5;
+esp_usb_cut_h = 7.0;
+esp_usb_x = esp_x + (esp_board_w-esp_usb_cut_w)/2;
+esp_usb_z = 27;
 
 // Common nRF24L01+ PA/LNA envelope with external SMA antenna (reference only).
 nrf_board_l = 41;
@@ -122,29 +138,30 @@ power_w = 28;
 power_h = 20;
 power_t = 8;
 power_x = 67;
-power_y = 45;
-power_z = 25.4;
+power_y = 69;
+power_z = 5;
 
 // IR windows only: actual receiver/LED package and PCB are not yet identified.
 ir_hole_d = 4.5;
 ir_xs = [53, 63];
 ir_z = 4.2;
 
-// Two physical 2x8 header fields on the rear. Electrical pinout is intentionally TBD.
+// Default keeps the full provisional 2x22 DevKit header accessible; verify count/pitch on the actual board.
+// Pins exit through the rear shell; signal assignments and exact header length remain TBD.
 pin_rows = 2;
-pin_cols = 8;
+pin_cols = 22;
 pin_pitch = 2.54;
+esp_pin_center_margin = 1.27;
+pin_row_spacing = esp_board_w - 2*esp_pin_center_margin;
+pin_end_margin = (esp_board_l - (pin_cols-1)*pin_pitch)/2;
+pin_first_x = esp_x + esp_pin_center_margin;
 pin_hole_d = 1.2;
-pin_x0 = 105;
-pin_y0 = 24;
-pin_group_gap = 26;
-pin_body_margin = 1.0;
-pin_body_t = 1.6;
-pin_exposed_len = 5.0;
+pin_field_margin = 3.0;
+pin_body_t = 2.5;
 pin_guard_depth = 4.0;
-pin_guard_wall = 1.5;
+pin_guard_wall = 1.4;
 pin_cap_wall = 1.4;
-pin_cap_depth = 9.0;
+pin_cap_depth = 10.0;
 
 // Screw posts: provisional M2 self-tapping screw pilots, to be checked against chosen fasteners.
 screw_xy = [[14,14], [body_w-14,14], [14,body_h-14], [body_w-14,body_h-14]];
@@ -156,6 +173,11 @@ post_d = 5.4;
 assert(body_w <= 180 && body_h <= 180 && body_d <= 180,
        "Part exceeds the nominal 180 mm A1 mini build envelope; split or re-orient it.");
 assert(front_depth > front_skin + 1, "front_depth must exceed front_skin.");
+assert(tft_mount_plane_z > front_skin, "TFT support bosses must rise above the front skin.");
+assert(tft_mount_pilot_depth < tft_mount_plane_z-front_skin,
+       "TFT pilot depth must leave material below the blind hole.");
+assert(tft_hole_h > 0 && tft_hole_w >= tft_hole_h,
+       "TFT slot width must be at least its height; rotate the slot with tft_hole_slot_angle.");
 assert(pin_cols >= 1 && pin_rows >= 1, "Header row/column count must be positive.");
 
 // ------------------------------- 2D / 3D helpers -------------------------------
@@ -172,19 +194,12 @@ module rounded_cut(x, y, w, h, d, r = 1.2) {
     translate([x, y, -0.15]) rounded_prism(w, h, d + 0.3, min(r, min(w,h)/2 - 0.05));
 }
 
-function pin_group_w() = (pin_cols - 1) * pin_pitch + 2 * pin_body_margin;
-function pin_group_h() = (pin_rows - 1) * pin_pitch + 2 * pin_body_margin;
-function pin_guard_w() = pin_group_w() + 2 * pin_guard_wall;
-function pin_guard_h() = pin_group_h() + 2 * pin_guard_wall;
-function pin_origin_x(g) = pin_x0 + g * pin_group_gap;
-
-module pin_coordinates(g) {
-    for (row = [0 : pin_rows-1])
-        for (col = [0 : pin_cols-1])
-            translate([pin_origin_x(g) + pin_guard_wall + pin_body_margin + col*pin_pitch,
-                       pin_y0 + pin_guard_wall + pin_body_margin + row*pin_pitch,
-                       0]) children();
-}
+function pin_guard_w() = pin_row_spacing + 2*pin_field_margin;
+function pin_guard_h() = (pin_cols-1)*pin_pitch + 2*pin_field_margin;
+function pin_first_y() = esp_y + pin_end_margin;
+function pin_row_x(row) = pin_first_x + row*pin_row_spacing;
+function pin_guard_x() = pin_first_x - pin_field_margin;
+function pin_guard_y() = pin_first_y() - pin_field_margin;
 
 module shell_screw_posts() {
     // Long posts are part of the front half and guide the rear screws.
@@ -196,6 +211,32 @@ module shell_screw_posts() {
                 cylinder(d = screw_pilot_d, h = body_d - rear_skin - front_skin + 0.2);
         }
     }
+}
+
+module tft_slot_2d() {
+    // Capsule slot; set the angle to match the actual board's slot orientation.
+    rotate([0,0,tft_hole_slot_angle])
+        hull() {
+            translate([-(tft_hole_w-tft_hole_h)/2, 0]) circle(d=tft_hole_h);
+            translate([ (tft_hole_w-tft_hole_h)/2, 0]) circle(d=tft_hole_h);
+        }
+}
+
+module tft_hole_cut(x, y, z, h) {
+    translate([x, y, z]) linear_extrude(height=h) tft_slot_2d();
+}
+
+module tft_mount_bosses() {
+    // Blind pilot bosses support the PCB at its four assumed corner slots.
+    // Choose actual screw/pilot sizes only after measuring the board and hardware.
+    for (xx = [tft_x+tft_hole_offset_x, tft_x+tft_board_w-tft_hole_offset_x])
+        for (yy = [tft_y+tft_hole_offset_y, tft_y+tft_board_h-tft_hole_offset_y])
+            difference() {
+                translate([xx, yy, front_skin])
+                    cylinder(d=tft_mount_boss_d, h=tft_mount_plane_z-front_skin);
+                translate([xx, yy, tft_mount_plane_z-tft_mount_pilot_depth])
+                    cylinder(d=tft_mount_pilot_d, h=tft_mount_pilot_depth+0.1);
+            }
 }
 
 module front_shell() {
@@ -225,19 +266,19 @@ module front_shell() {
                 translate([xx, body_h+0.2, ir_z])
                     rotate([90,0,0]) cylinder(d = ir_hole_d, h = wall+0.4);
         }
+        tft_mount_bosses();
         shell_screw_posts();
     }
 }
 
 module pin_holes_in_rear() {
-    for (g = [0:1])
-        for (row = [0:pin_rows-1])
-            for (col = [0:pin_cols-1]) {
-                xx = pin_origin_x(g) + pin_guard_wall + pin_body_margin + col*pin_pitch;
-                yy = pin_y0 + pin_guard_wall + pin_body_margin + row*pin_pitch;
-                translate([xx, yy, body_d-rear_skin-0.15])
-                    cylinder(d = pin_hole_d, h = rear_skin+0.3);
-            }
+    for (row = [0:pin_rows-1])
+        for (col = [0:pin_cols-1]) {
+            xx = pin_row_x(row);
+            yy = pin_first_y() + col*pin_pitch;
+            translate([xx, yy, body_d-rear_skin-0.15])
+                cylinder(d = pin_hole_d, h = rear_skin+0.3);
+        }
 }
 
 module battery_rails() {
@@ -255,16 +296,14 @@ module battery_rails() {
 }
 
 module header_guard_rings() {
-    // Raised guard lips around the external header groups.
-    for (g = [0:1]) {
-        gx = pin_origin_x(g);
-        gy = pin_y0;
-        difference() {
-            translate([gx, gy, body_d])
-                rounded_prism(pin_guard_w(), pin_guard_h(), pin_guard_depth, 1.0);
-            translate([gx+pin_guard_wall, gy+pin_guard_wall, body_d-0.1])
-                rounded_prism(pin_group_w(), pin_group_h(), pin_guard_depth+0.2, 0.7);
-        }
+    // One raised guard around the provisional pair of 1x22 header rows.
+    difference() {
+        translate([pin_guard_x(), pin_guard_y(), body_d])
+            rounded_prism(pin_guard_w(), pin_guard_h(), pin_guard_depth, 1.2);
+        translate([pin_guard_x()+pin_guard_wall, pin_guard_y()+pin_guard_wall, body_d-0.1])
+            rounded_prism(pin_guard_w()-2*pin_guard_wall,
+                          pin_guard_h()-2*pin_guard_wall,
+                          pin_guard_depth+0.2, 0.8);
     }
 }
 
@@ -301,7 +340,7 @@ module rear_shell() {
                 translate([batt_x+batt_l/2-8, yy, body_d-rear_skin-0.15])
                     cube([16, 2.0, rear_skin+0.3]);
 
-            // Pin-through holes in two 2x8 header fields.
+            // Forty-four through-holes aligned with the DevKit's two 1x22 pin rows.
             pin_holes_in_rear();
         }
         // Add interior rails and exterior guard rings after hollowing the shell.
@@ -345,38 +384,31 @@ module header_cap_one() {
 }
 
 module header_caps_for_print() {
-    for (g = [0:1])
-        translate([5 + g*(pin_guard_w()+5), 5, 0]) header_cap_one();
+    translate([5, 5, 0]) header_cap_one();
 }
 
-module header_models_preview(z_offset = 0) {
-    for (g = [0:1]) {
-        gx = pin_origin_x(g);
-        gy = pin_y0;
-        // Generic plastic carrier, placed outside the rear wall.
-        color([0.12,0.12,0.13])
-            translate([gx+pin_guard_wall, gy+pin_guard_wall,
-                       body_d+z_offset])
-                cube([pin_group_w(), pin_group_h(), pin_body_t]);
-        // Square pins: the physical count is a placeholder; their signal assignment is TBD.
-        color([0.72,0.73,0.75])
-            for (row = [0:pin_rows-1])
-                for (col = [0:pin_cols-1]) {
-                    xx = pin_origin_x(g) + pin_guard_wall + pin_body_margin + col*pin_pitch;
-                    yy = pin_y0 + pin_guard_wall + pin_body_margin + row*pin_pitch;
-                    translate([xx-0.32, yy-0.32, body_d-2+z_offset])
-                        cube([0.64, 0.64, pin_exposed_len+pin_body_t+2]);
-                }
+module header_models_preview() {
+    strip_len = (pin_cols-1)*pin_pitch + 2.54;
+    // Two long plastic carriers align with the ESP board's two 1x22 header rows.
+    for (row = [0:pin_rows-1]) {
+        color([0.94,0.72,0.12])
+            translate([pin_row_x(row)-1.27, pin_first_y()-1.27,
+                       esp_pcb_back_z])
+                cube([2.54, strip_len, pin_body_t]);
+        color([0.74,0.76,0.79])
+            for (col = [0:pin_cols-1]) {
+                yy = pin_first_y() + col*pin_pitch;
+                translate([pin_row_x(row)-0.32, yy-0.32, esp_pcb_back_z])
+                    cube([0.64, 0.64, esp_header_pin_len]);
+            }
     }
 }
 
 module header_caps_preview(z_offset = 0) {
-    for (g = [0:1]) {
-        gx = pin_origin_x(g) - pin_cap_wall - 0.2;
-        gy = pin_y0 - pin_cap_wall - 0.2;
-        translate([gx, gy, body_d+pin_guard_depth+3+z_offset])
-            color([0.28,0.32,0.38,0.75]) header_cap_one();
-    }
+    gx = pin_guard_x() - pin_cap_wall - 0.2;
+    gy = pin_guard_y() - pin_cap_wall - 0.2;
+    translate([gx, gy, body_d+pin_guard_depth+3+z_offset])
+        color([0.28,0.32,0.38,0.75]) header_cap_one();
 }
 
 module fit_coupon() {
@@ -397,13 +429,21 @@ module fit_coupon() {
 
 // -------------------------- Component fit envelopes ---------------------------
 module component_envelopes(z_offset = 0, include_battery = true) {
-    // Display PCB and active screen; dimensions are a reference, not a verified model.
+    // Landscape four-slot TFT PCB reference; dimensions and hole offsets still need measurement.
+    tft_z = tft_mount_plane_z+z_offset;
     color([0.10,0.36,0.19,0.88])
-        translate([tft_x, tft_y, front_skin+0.4+z_offset])
-            cube([tft_board_w, tft_board_h, tft_board_t]);
+        difference() {
+            translate([tft_x, tft_y, tft_z])
+                cube([tft_board_w, tft_board_h, tft_board_t]);
+            for (xx = [tft_x+tft_hole_offset_x, tft_x+tft_board_w-tft_hole_offset_x])
+                for (yy = [tft_y+tft_hole_offset_y, tft_y+tft_board_h-tft_hole_offset_y])
+                    tft_hole_cut(xx, yy, tft_z-0.1, tft_board_t+0.2);
+        }
+    // Simplified active-area stack, facing the front window; not a detailed LCD model.
     color([0.06,0.09,0.14,0.95])
-        translate([tft_window_x, tft_window_y, front_skin+0.1+z_offset])
-            cube([tft_window_w, tft_window_h, 0.7]);
+        translate([tft_window_x, tft_window_y,
+                   tft_z-tft_screen_stack_t])
+            cube([tft_window_w, tft_window_h, tft_screen_stack_t]);
 
     // Joystick PCB/housing and visible stick cap.
     color([0.10,0.30,0.18,0.88])
@@ -417,10 +457,19 @@ module component_envelopes(z_offset = 0, include_battery = true) {
         translate([joy_center_x, joy_center_y, -1+z_offset])
             cylinder(d = 5, h = 13);
 
-    // Dev board envelope in the narrow centre-top bay (rotated footprint).
-    color([0.06,0.28,0.13,0.86])
-        translate([esp_x, esp_y, esp_z+z_offset])
+    // ESP32-S3 DevKitC-like reference board; components face toward the front shell.
+    color([0.06,0.28,0.13,0.9])
+        translate([esp_x, esp_y, esp_pcb_back_z-esp_board_t+z_offset])
             cube([esp_board_w, esp_board_l, esp_board_t]);
+    color([0.05,0.22,0.11,0.72])
+        translate([esp_x, esp_y,
+                   esp_pcb_back_z-esp_component_stack_h+z_offset])
+            cube([esp_board_w, esp_board_l, esp_component_stack_h-esp_board_t]);
+    // Two USB-C connector envelopes at the same short edge shown in the reference photo.
+    color([0.67,0.69,0.72,0.95])
+        for (xx = [esp_x+2.3, esp_x+15.7])
+            translate([xx, esp_y+esp_board_l-0.5, esp_usb_z+1.7+z_offset])
+                cube([7.4, 3.5, 3.4]);
 
     // NRF24 PA/LNA envelope mounted on edge; exact mounting orientation must be checked.
     color([0.05,0.22,0.12,0.86])
@@ -474,7 +523,8 @@ module exploded_preview() {
             translate([batt_x, batt_y, batt_z+explode]) cube([batt_l,batt_w,batt_t]);
     }
     if (show_header_models) {
-        header_models_preview(explode);
+        // The pin rows stay attached to the ESP board; only the rear shell and cap are lifted.
+        header_models_preview();
         header_caps_preview(explode);
     }
 }
